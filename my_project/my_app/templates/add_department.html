@@ -1,0 +1,39 @@
+<form id="departmentForm" method="POST">
+    {% csrf_token %}
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required>
+    <button type="submit">Save</button>
+</form>
+
+<p id="message" style="display: none;"></p>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $("#departmentForm").submit(function(event) {
+            event.preventDefault(); // Prevent default page reload
+
+            let formData = {
+                name: $("#name").val(),
+                csrfmiddlewaretoken: "{{ csrf_token }}"
+            };
+
+            console.log("Sending AJAX request with data:", formData);
+
+            $.ajax({
+                type: "POST",
+                url: "{% url 'add_department' %}",
+                data: formData,
+                success: function(response) {
+                    console.log("Response:", response);
+                    $("#message").text(response.message).css("color", "green").show();
+                    $("#departmentForm")[0].reset();
+                },
+                error: function(xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#message").text("Error: " + xhr.responseText).css("color", "red").show();
+                }
+            });
+        });
+    });
+</script>

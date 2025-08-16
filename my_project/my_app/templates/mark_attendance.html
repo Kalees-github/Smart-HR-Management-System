@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        video {
+            width: 100%;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .error {
+            color: #f44336;
+            margin-top: 10px;
+        }
+        .loading {
+            display: none;
+            color: #007bff;
+            margin-top: 10px;
+        }
+        .success {
+            color: green;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Mark Attendance</h2>
+        <video id="video" autoplay playsinline></video>
+        <button id="capture">Capture and Mark Attendance</button>
+        <p id="loading" class="loading">Processing... Please wait.</p>
+        <p id="error" class="error"></p>
+        <p id="attendanceMessage" class="success"></p>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const video = document.getElementById("video");
+            const captureButton = document.getElementById("capture");
+            const errorElement = document.getElementById("error");
+            const loadingElement = document.getElementById("loading");
+            const attendanceMessage = document.getElementById("attendanceMessage");
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== "") {
+                    const cookies = document.cookie.split(";");
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.startsWith(name + "=")) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            const csrftoken = getCookie("csrftoken");
+
+            navigator.mediaDevices
+                .getUserMedia({ video: true })
+                .then((stream) => {
+                    video.srcObject = stream;
+                })
+                .catch((err) => {
+                    errorElement.textContent = "Could not access webcam. Please enable camera permissions.";
+                });
+
+            captureButton.addEventListener("click", () => {
+                if (!video.srcObject) {
+                    errorElement.textContent = "⚠️ Webcam not detected. Please enable camera access.";
+                    return;
+                }
+
+                if (video.videoWidth === 0 || video.videoHeight === 0) {
+                    errorElement.textContent = "⚠️ Webcam not ready. Please wait or reload the page.";
+                    return;
+                }
+
+                captureButton.disabled = true;
+                loadingElement.style.display = "block";
+                errorElement.textContent = "";
+                attendanceMessage.textContent = "";
+
+                const canvas = document.createElement("canvas");
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL("image/jpeg");
+
+                fetch("/mark-attendance/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrftoken,
+                    },
+                    body: JSON.stringify({ image: imageData }),
+                })
+                .then((response) => response.json())
+                .then((data) => {
+                    loadingElement.style.display = "none";
+                    captureButton.disabled = false;
+
+                    if (data.success) {
+                        attendanceMessage.innerHTML = `
+                            ✅ <b>Attendance Marked Successfully!</b><br>
+                            📅 Date: ${data.date} <br>
+                            ⏰ Time: ${data.time} <br>
+                            📌 Status: <b>${data.status}</b>
+                        `;
+                        setTimeout(() => {
+                            window.location.href = `/success/?date=${data.date}&time=${data.time}&status=${encodeURIComponent(data.status)}`;
+                        }, 3000);
+                    } else {
+                        errorElement.textContent = data.error || "Error marking attendance. Please try again.";
+                    }
+                })
+                .catch((err) => {
+                    loadingElement.style.display = "none";
+                    captureButton.disabled = false;
+                    errorElement.textContent = "⚠️ Network error. Please check your connection and try again.";
+                });
+            });
+        });
+    </script>
+</body>
+</html>

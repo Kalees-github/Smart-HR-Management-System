@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Heading styling */
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Table styling */
+        table {
+            width: 100%;
+            max-width: 1000px; /* Limits table width for better readability */
+            margin: 0 auto; /* Centers the table */
+            border-collapse: collapse; /* Removes gaps between cells */
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Adds subtle shadow */
+        }
+
+        /* Table header styling */
+        thead th {
+            background-color: #4CAF50; /* Green background for header */
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        /* Table body styling */
+        tbody td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd; /* Light border for rows */
+        }
+
+        /* Alternating row colors for readability */
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Hover effect for rows */
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Centered text for "No records" message */
+        tbody td[colspan="5"] {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            table {
+                display: block;
+                overflow-x: auto; /* Horizontal scroll for small screens */
+            }
+            thead th, tbody td {
+                font-size: 14px; /* Slightly smaller text on mobile */
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Attendance Records</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Date</th>
+                <th>Check-in Time</th>
+                <th>Check-out Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in attendance_records %}
+            <tr>
+                <td>{{ record.employee.username }}</td>
+                <td>{{ record.date }}</td>
+                <td>{{ record.check_in_time|default:"Not Checked-in" }}</td>
+                <td>{{ record.check_out_time|default:"Not Checked-out" }}</td>
+                <td>{{ record.status }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No attendance records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Wallet List</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 1000px;
+        }
+        h1 {
+            color: #1a2b3c;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 15px;
+        }
+        th {
+            background-color: #3b82f6;
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            color: #34495e;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .no-data {
+            text-align: center;
+            color: #6b7280;
+            font-size: 16px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        .not-set {
+            color: #6b7280;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr {
+                display: none;
+            }
+            tr {
+                margin-bottom: 15px;
+                border-bottom: 2px solid #e5e7eb;
+            }
+            td {
+                display: flex;
+                justify-content: space-between;
+                padding: 10px;
+                font-size: 14px;
+                border-bottom: none;
+                position: relative;
+                text-align: right;
+            }
+            td:before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #1a2b3c;
+                text-transform: uppercase;
+                position: absolute;
+                left: 10px;
+                text-align: left;
+                width: 40%;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Wallet List</h1>
+
+        {% if wallets %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for wallet in wallets %}
+                        <tr>
+                            <td data-label="Employee">{{ wallet.user.username }}</td>
+                            <td data-label="Email">{{ wallet.user.email }}</td>
+                            <td data-label="Department">
+                                {% if wallet.user.department %}
+                                    {{ wallet.user.department.name|default:"N/A" }}
+                                {% else %}
+                                    <span class="not-set">Not Set</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Designation">
+                                {% if wallet.user.designation %}
+                                    {{ wallet.user.designation.name|default:"N/A" }}
+                                {% else %}
+                                    <span class="not-set">Not Set</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Balance">{{ wallet.balance|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="no-data">No wallets found.</p>
+        {% endif %}
+
+        <a href="{% url 'admin_dashboard' %}" class="back-link">Back to Dashboard</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Employee Expenses</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            max-width: 1100px; /* Increased width for better spacing */
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center; /* Align all table content to center */
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Styling for Amount */
+        .expense-amount {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* Styling for Submitted By */
+        .submitted-by {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        /* Aligning Select and Button Properly */
+        .action-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-cell select {
+            padding: 6px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .action-cell button {
+            padding: 6px 12px;
+            font-size: 14px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .action-cell button:hover {
+            background-color: #219150;
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .action-cell {
+                flex-direction: column;
+            }
+
+            .action-cell select, .action-cell button {
+                width: 100%;
+                margin-top: 5px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Employee Expenses</h1>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.user.username }}</td>
+                    <td>{{ expense.employee.department.name }}</td>
+                    <td>{{ expense.employee.designation.name }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td>{{ expense.date }}</td>
+                    <td class="expense-amount">{{ expense.amount }}</td>
+                    <td>{{ expense.status }}</td>
+                    <td>
+                        {% if expense.receipt %}
+                            <a href="{{ expense.receipt.url }}" target="_blank">View Receipt</a>
+                        {% else %}
+                            No Receipt
+                        {% endif %}
+                    </td>
+                    <td class="action-cell">
+                        <form method="post" action="{% url 'update_expense_status' expense.id %}" style="display: flex; align-items: center; gap: 10px;">
+                            {% csrf_token %}
+                            <select name="status" id="status-{{ expense.id }}" style="padding: 5px; font-size: 14px;">
+                                <option value="Pending" {% if expense.status == "Pending" %}selected{% endif %}>Pending</option>
+                                <option value="Approved" {% if expense.status == "Approved" %}selected{% endif %}>Approved</option>
+                                <option value="Rejected" {% if expense.status == "Rejected" %}selected{% endif %}>Rejected</option>
+                            </select>
+                            <button type="submit" class="btn btn-success" style="padding: 5px 10px; font-size: 14px;">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

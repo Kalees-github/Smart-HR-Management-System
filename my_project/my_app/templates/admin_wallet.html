@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Add Wallet Balance{% endblock %}
+
+{% block content %}
+    <h2>Add Money to Employee Wallet</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="employee">Select Employee:</label>
+        <select name="employee_id">
+            {% for employee in employees %}
+                <option value="{{ employee.id }}">{{ employee.username }}</option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label for="amount">Enter Amount:</label>
+        <input type="number" name="amount" step="0.01" required>
+
+        <br><br>
+
+        <button type="submit">Add Balance</button>
+    </form>
+
+{% endblock %}

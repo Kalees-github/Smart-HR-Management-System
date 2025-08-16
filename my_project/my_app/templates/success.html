@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Marked</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+        }
+        .container {
+            width: 400px; /* Fixed width for better alignment */
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 18px;
+            margin: 8px 0;
+            text-align: left; /* Align text to left */
+        }
+        .status {
+            font-weight: bold;
+            color: #d9534f; /* Red for status */
+        }
+        .btn {
+            display: block;
+            padding: 12px 20px;
+            margin-top: 20px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+        }
+        .btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Attendance Marked Successfully</h1>
+        <p><strong>User:</strong> {{ request.user.username }}</p>
+        <p><strong>Date:</strong> {{ request.GET.date }}</p>
+        <p><strong>Time:</strong> {{ request.GET.time }}</p>
+        <p class="status"><strong>Status:</strong> {{ request.GET.status }}</p>
+        <a href="{% url 'employee_dashboard' %}" class="btn">Back to Dashboard</a>
+    </div>
+</body>
+</html>

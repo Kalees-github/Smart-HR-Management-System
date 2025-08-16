@@ -1,0 +1,71 @@
+<!--<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Failed</title>
+</head>
+<body>
+    <h1>Attendance Marking Failed</h1>
+    <p>Error: {{ error }}</p>
+    <a href="{% url 'mark_attendance' %}">Try Again</a>
+</body>
+</html>-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Marking Failed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        h2 {
+            color: #f44336; /* Red for failure */
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #f44336;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        a:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Attendance Marking Failed</h2>
+        <p>Sorry, we couldn't recognize you.</p>
+        <p>Please try again or contact support.</p>
+        <a href="{% url 'mark_attendance' %}">Try Again</a>
+    </div>
+</body>
+</html>
